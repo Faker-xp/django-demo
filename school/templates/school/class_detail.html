@@ -1,0 +1,172 @@
+{% extends 'school/base.html' %}
+
+{% block title %}{{ class_obj.name }} - 班级详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'school:index' %}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'school:class_list' %}">班级列表</a></li>
+                <li class="breadcrumb-item active">{{ class_obj.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="bi bi-people"></i> {{ class_obj.name }}
+            </h1>
+            <a href="/admin/school/class/{{ class_obj.id }}/change/" class="btn btn-outline-primary" target="_blank">
+                <i class="bi bi-pencil"></i> 编辑班级
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 班级基本信息 -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> 班级信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>班级名称：</strong>{{ class_obj.name }}</p>
+                        <p><strong>所属学校：</strong>{{ class_obj.school.name }}</p>
+                        <p><strong>年级：</strong>{{ class_obj.get_grade_display }}</p>
+                        <p><strong>班级编号：</strong>{{ class_obj.class_number }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        {% if class_obj.head_teacher %}
+                        <p><strong>班主任：</strong>{{ class_obj.head_teacher }}</p>
+                        {% endif %}
+                        {% if class_obj.classroom %}
+                        <p><strong>教室：</strong>{{ class_obj.classroom }}</p>
+                        {% endif %}
+                        <p><strong>最大容量：</strong>{{ class_obj.max_students }} 人</p>
+                        <p><strong>当前人数：</strong>{{ class_obj.current_students }} 人</p>
+                    </div>
+                </div>
+                {% if class_obj.description %}
+                <hr>
+                <h6>班级描述</h6>
+                <p class="text-muted">{{ class_obj.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart"></i> 统计信息
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h3 class="text-primary">{{ total_students }}</h3>
+                            <p class="text-muted mb-0">学生总数</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success">{{ male_count }}</h3>
+                        <p class="text-muted mb-0">男生</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h3 class="text-info">{{ female_count }}</h3>
+                            <p class="text-muted mb-0">女生</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        {% if class_obj.is_full %}
+                        <span class="badge bg-danger fs-6">已满</span>
+                        {% else %}
+                        <span class="badge bg-success fs-6">未满</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 学生列表 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person"></i> 学生列表 ({{ total_students }} 人)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if students %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>性别</th>
+                                <th>出生日期</th>
+                                <th>联系电话</th>
+                                <th>家长姓名</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student.student_id }}</td>
+                                <td>{{ student.name }}</td>
+                                <td>
+                                    {% if student.gender == 'M' %}
+                                    <span class="badge bg-primary">男</span>
+                                    {% else %}
+                                    <span class="badge bg-pink">女</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ student.birth_date|default:"未填写" }}</td>
+                                <td>{{ student.phone|default:"未填写" }}</td>
+                                <td>{{ student.parent_name|default:"未填写" }}</td>
+                                <td>
+                                    <a href="{% url 'school:student_detail' student.id %}"
+                                        class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye"></i> 查看
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-person display-4 text-muted"></i>
+                    <h6 class="text-muted mt-3">暂无学生数据</h6>
+                    <p class="text-muted">请先添加学生信息</p>
+                    <a href="/admin/school/student/add/" class="btn btn-primary" target="_blank">
+                        <i class="bi bi-plus"></i> 添加学生
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

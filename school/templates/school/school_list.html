@@ -1,0 +1,79 @@
+{% extends 'school/base.html' %}
+
+{% block title %}学校列表 - 学校管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="bi bi-building"></i> 学校列表
+            </h1>
+            <a href="/admin/school/school/add/" class="btn btn-primary" target="_blank">
+                <i class="bi bi-plus"></i> 添加学校
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for school in schools %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-building text-primary"></i>
+                    {{ school.name }}
+                </h5>
+                <p class="card-text">
+                    <i class="bi bi-geo-alt text-muted"></i> {{ school.address }}
+                </p>
+                {% if school.principal %}
+                <p class="card-text">
+                    <i class="bi bi-person text-muted"></i> 校长：{{ school.principal }}
+                </p>
+                {% endif %}
+                {% if school.phone %}
+                <p class="card-text">
+                    <i class="bi bi-telephone text-muted"></i> {{ school.phone }}
+                </p>
+                {% endif %}
+                <div class="row text-center mb-3">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <strong class="text-primary">{{ school.class_count }}</strong>
+                            <br><small class="text-muted">班级</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <strong class="text-success">{{ school.student_count }}</strong>
+                        <br><small class="text-muted">学生</small>
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'school:school_detail' school.id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-eye"></i> 查看详情
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                <small>
+                    <i class="bi bi-calendar"></i> 创建时间：{{ school.created_at|date:"Y-m-d H:i" }}
+                </small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="bi bi-building display-1 text-muted"></i>
+            <h5 class="text-muted mt-3">暂无学校数据</h5>
+            <p class="text-muted">请先添加学校信息</p>
+            <a href="/admin/school/school/add/" class="btn btn-primary" target="_blank">
+                <i class="bi bi-plus"></i> 添加学校
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
